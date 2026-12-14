@@ -63,6 +63,13 @@ class Division(unittest.TestCase):
         self.assertEqual(len(d["teams"]), 6)
         self.assertTrue(d["teams"][0]["us"])
 
+    def test_unclosed_cells_keep_one_value_each(self):
+        # The live standings page leaves <td> unclosed (seen Dec 2026).
+        d = s.parse_division(read("standings_unclosed_cells.html"))
+        us = next(t for t in d["teams"] if t["us"])
+        self.assertEqual((us["gp"], us["w"], us["l"], us["t"], us["pts"], us["gf"], us["ga"]), (8, 5, 2, 1, 11, 32, 14))
+        self.assertEqual(us["team"], "Mighty Moose")
+
     def test_heading_fallback_when_not_a_heading_tag(self):
         d = s.parse_division(read("standings_plain_headings.html"))
         self.assertEqual(d["name"], "Division 8C")
