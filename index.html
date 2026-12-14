@@ -93,7 +93,7 @@ nav .links a:hover,nav .links a:focus-visible{background:var(--teal);color:var(-
 #schedule{background:var(--bg)}
 .games{display:grid;gap:10px}
 .game{color:inherit;text-decoration:none;display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--soft);border-radius:12px;padding:14px 18px;border-left:6px solid var(--line)}
-.game.home{border-left-color:var(--maroon)}.game.away{border-left-color:var(--teal)}
+.game.home{border-left-color:var(--teal)}.game.away{border-left-color:var(--maroon)}
 .game.past{opacity:.7}
 .rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
 .rec>div{background:var(--maroon);color:#fff;border-radius:14px;padding:14px 18px}
@@ -107,8 +107,8 @@ nav .links a:hover,nav .links a:focus-visible{background:var(--teal);color:var(-
 .game .vs{font:800 22px "Saira Condensed",sans-serif}
 .game .vs small{display:block;font:400 15px Inter,sans-serif;opacity:.8}
 .tag{font:800 15px "Saira Condensed",sans-serif;padding:6px 12px;border-radius:999px;background:var(--maroon);color:#fff;white-space:nowrap}
-.away .tag{background:var(--teal);color:#08302f}
-.tag.res{background:var(--ink);color:var(--bg)}.tag.W{background:var(--gold);color:var(--deep)}
+.home .tag{background:#fff;color:var(--maroon);box-shadow:inset 0 0 0 2px var(--maroon)}
+.tag.res{background:var(--ink);color:var(--bg);box-shadow:none}.tag.W{background:var(--gold);color:var(--deep)}
 .game:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:520px){.game{grid-template-columns:70px minmax(0,1fr)}.tag{grid-column:2;justify-self:start}}
 </style>
@@ -204,10 +204,10 @@ td.pts{font:400 18px Bungee,sans-serif}
 </style>
 <section class="band" id="jerseys">
   <div class="wrap">
-    <img src="jerseys.jpg" alt="Mighty Moose home maroon and away white jerseys laid out on a wood floor">
+    <img src="jerseys.jpg" alt="Mighty Moose maroon away and white home jerseys laid out on a wood floor">
     <div>
       <h2>Home and away</h2>
-      <p>Maroon at home, white on the road, teal and gold all the way down. Both sets carry the moose crest up front, the M shoulder patch and the captain's C.</p>
+      <p>White at home, maroon on the road (a league quirk), teal and gold all the way down. Both sets carry the moose crest up front, the M shoulder patch and the captain's C.</p>
       <div class="sw">
         <div style="--c:#5a1a2f">Maroon</div><div style="--c:#1fb3ad">Teal</div><div style="--c:#f6a91c">Gold</div><div style="--c:#fff">White</div>
       </div>
@@ -257,7 +257,7 @@ const res=g=>g.result||(g.us==null?"":g.us>g.them?"W":g.us<g.them?"L":"T");
 const showGames=games=>{
   $("games").innerHTML=games.length?games.map(g=>{
     const dt=parse(g),done=g.us!=null||dt<now;
-    const right=g.us!=null?`<span class="tag res ${res(g)}">${res(g)} ${g.us}-${g.them}</span>`:done?`<span class="tag res">Score pending</span>`:`<span class="tag">${g.home?"Home · Maroon":"Away · White"}</span>`;
+    const right=g.us!=null?`<span class="tag res ${res(g)}">${res(g)} ${g.us}-${g.them}</span>`:done?`<span class="tag res">Score pending</span>`:`<span class="tag">${g.home?"Home · White":"Away · Maroon"}</span>`;
     return `<a class="game ${g.home?"home":"away"}${done?" past":""}" href="${esc(g.url||"#")}">
       <div class="d">${fmt(dt,{month:"short",day:"numeric"})}<small>${fmt(dt,{weekday:"short"})}${g.time?" "+esc(g.time):""}</small></div>
       <div class="vs">${g.home?"vs":"@"} ${esc(g.opponent)}<small>${esc(g.rink||"Rink TBA")}</small></div>
@@ -278,7 +278,7 @@ const showGames=games=>{
     $("nDay").textContent=dt.getDate();
     $("nDow").textContent=fmt(dt,{weekday:"long"});
     $("nTitle").textContent=(nx.home?"vs ":"@ ")+nx.opponent;
-    $("nMeta").textContent=[nx.time,nx.rink,"Wear "+(nx.home?"maroon":"white")].filter(Boolean).join(" · ");
+    $("nMeta").textContent=[nx.time,nx.rink,"Wear "+(nx.home?"white":"maroon")].filter(Boolean).join(" · ");
     const days=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
     $("nCount").innerHTML=days===0?"Tonight<small>Bring the beer</small>":`${days} day${days===1?"":"s"}<small>until puck drop</small>`;
   }else{
