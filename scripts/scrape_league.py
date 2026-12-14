@@ -45,7 +45,14 @@ def fetch(url):
 
 
 def clean(el):
-    return el.get_text(" ", strip=True) if el else ""
+    """Text of an element. For a table cell, only the cell's own text: some league
+    pages leave <td> unclosed, so the parser nests each following cell inside it."""
+    if not el:
+        return ""
+    if el.name not in ("td", "th"):
+        return el.get_text(" ", strip=True)
+    parts = [t for t in el.find_all(string=True) if t.find_parent(["td", "th"]) is el]
+    return " ".join(" ".join(parts).split())
 
 
 def heading_year(table):
