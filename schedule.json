@@ -1,0 +1,15 @@
+{
+  "source": "https://krakenhockeyleague.com/schedule/?team=19442",
+  "updated": "2026-12-14T10:45+00:00",
+  "games": [
+    {
+      "id": "57853",
+      "date": "2026-12-20",
+      "time": "7:15 PM",
+      "home": false,
+      "opponent": "SEA Cucumbers",
+      "rink": "KCI VMFH",
+      "url": "https://krakenhockeyleague.com/game/57853/preview"
+    }
+  ]
+}

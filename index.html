@@ -92,7 +92,7 @@ nav .links a:hover,nav .links a:focus-visible{background:var(--teal);color:var(-
 <style>
 #schedule{background:var(--bg)}
 .games{display:grid;gap:10px}
-.game{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--soft);border-radius:12px;padding:14px 18px;border-left:6px solid var(--line)}
+.game{color:inherit;text-decoration:none;display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--soft);border-radius:12px;padding:14px 18px;border-left:6px solid var(--line)}
 .game.home{border-left-color:var(--maroon)}.game.away{border-left-color:var(--teal)}
 .game.past{opacity:.55}
 .game .d{font:800 20px/1.1 "Saira Condensed",sans-serif}
@@ -101,13 +101,15 @@ nav .links a:hover,nav .links a:focus-visible{background:var(--teal);color:var(-
 .game .vs small{display:block;font:400 15px Inter,sans-serif;opacity:.8}
 .tag{font:800 15px "Saira Condensed",sans-serif;padding:6px 12px;border-radius:999px;background:var(--maroon);color:#fff;white-space:nowrap}
 .away .tag{background:var(--teal);color:#08302f}
+.tag.res{background:var(--ink);color:var(--bg)}.tag.W{background:var(--gold);color:var(--deep)}
+.game:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(max-width:520px){.game{grid-template-columns:70px minmax(0,1fr)}.tag{grid-column:2;justify-self:start}}
 </style>
 <section class="band" id="schedule">
   <div class="wrap">
     <h2>Schedule</h2>
     <div class="games" id="games"></div>
-    <p class="note">Sample schedule. Swap in your real dates, opponents and rinks.</p>
+    <p class="note">Pulled automatically from the <a href="https://krakenhockeyleague.com/schedule/?team=19442">Kraken Hockey League site</a>. Last updated <span id="upd">recently</span>.</p>
   </div>
 </section>
 
@@ -191,14 +193,7 @@ footer p{margin:0;font-size:14px}
 
 <script>
 {
-const games=[
-  {d:"2026-12-17",t:"9:15 PM",opp:"Ice Holes",rink:"Rink 1",h:true},
-  {d:"2026-12-22",t:"10:30 PM",opp:"Puck Dynasty",rink:"Rink 2",h:false},
-  {d:"2027-01-07",t:"8:45 PM",opp:"Zamboni Drivers",rink:"Rink 1",h:true},
-  {d:"2027-01-14",t:"9:15 PM",opp:"Sea Lions",rink:"Rink 3",h:false},
-  {d:"2027-01-21",t:"10:00 PM",opp:"Wet Willies",rink:"Rink 2",h:true},
-  {d:"2027-01-28",t:"9:30 PM",opp:"Beauties",rink:"Rink 1",h:false}
-];
+
 const players=[
   {n:3,name:"Alex Moreno",pos:"D",c:"C"},{n:7,name:"Jordan Lee",pos:"F",c:"A"},
   {n:12,name:"Sam Patel",pos:"F"},{n:19,name:"Chris Nguyen",pos:"F"},
@@ -209,31 +204,39 @@ const players=[
 ];
 const posName={F:"Forward",D:"Defense",G:"Goalie"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const parse=g=>{const [y,m,d]=g.d.split("-").map(Number);const [hm,ap]=g.t.split(" ");let [h,mi]=hm.split(":").map(Number);if(ap==="PM"&&h<12)h+=12;if(ap==="AM"&&h===12)h=0;return new Date(y,m-1,d,h,mi)};
+const parse=g=>{const [y,m,d]=g.date.split("-").map(Number);const [hm,ap]=(g.time||"12:00 PM").split(" ");let [h,mi]=hm.split(":").map(Number);if(ap==="PM"&&h<12)h+=12;if(ap==="AM"&&h===12)h=0;return new Date(y,m-1,d,h,mi)};
 const now=new Date();
 const fmt=(dt,o)=>dt.toLocaleDateString("en-US",o);
 
-document.getElementById("games").innerHTML=games.map(g=>{
-  const dt=parse(g),past=dt<now;
-  return `<div class="game ${g.h?"home":"away"}${past?" past":""}">
-    <div class="d">${fmt(dt,{month:"short",day:"numeric"})}<small>${fmt(dt,{weekday:"short"})} ${esc(g.t)}</small></div>
-    <div class="vs">${g.h?"vs":"@"} ${esc(g.opp)}<small>${esc(g.rink)}</small></div>
-    <span class="tag">${g.h?"Home · Maroon":"Away · White"}</span></div>`}).join("");
-
-const nx=games.find(g=>parse(g)>now);
-if(nx){
-  const dt=parse(nx);
-  document.getElementById("nMon").textContent=fmt(dt,{month:"short"});
-  document.getElementById("nDay").textContent=dt.getDate();
-  document.getElementById("nDow").textContent=fmt(dt,{weekday:"long"});
-  document.getElementById("nTitle").textContent=(nx.h?"vs ":"@ ")+nx.opp;
-  document.getElementById("nMeta").textContent=`${nx.t} · ${nx.rink} · Wear ${nx.h?"maroon":"white"}`;
-  const days=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
-  document.getElementById("nCount").innerHTML=days===0?"Tonight<small>Bring the beer</small>":`${days} day${days===1?"":"s"}<small>until puck drop</small>`;
-}else{
-  document.getElementById("nTitle").textContent="Season wrapped";
-  document.getElementById("nMeta").textContent="See you next season.";
-}
+const $=id=>document.getElementById(id);
+const res=g=>g.us==null?"":g.us>g.them?"W":g.us<g.them?"L":"T";
+const showGames=games=>{
+  $("games").innerHTML=games.length?games.map(g=>{
+    const dt=parse(g),done=g.us!=null||dt<now;
+    const right=g.us!=null?`<span class="tag res ${res(g)}">${res(g)} ${g.us}-${g.them}</span>`:`<span class="tag">${g.home?"Home · Maroon":"Away · White"}</span>`;
+    return `<a class="game ${g.home?"home":"away"}${done?" past":""}" href="${esc(g.url||"#")}">
+      <div class="d">${fmt(dt,{month:"short",day:"numeric"})}<small>${fmt(dt,{weekday:"short"})}${g.time?" "+esc(g.time):""}</small></div>
+      <div class="vs">${g.home?"vs":"@"} ${esc(g.opponent)}<small>${esc(g.rink||"Rink TBA")}</small></div>
+      ${right}</a>`}).join(""):"<p>No games posted yet.</p>";
+  const nx=games.find(g=>g.us==null&&parse(g)>now);
+  if(nx){
+    const dt=parse(nx);
+    $("nMon").textContent=fmt(dt,{month:"short"});
+    $("nDay").textContent=dt.getDate();
+    $("nDow").textContent=fmt(dt,{weekday:"long"});
+    $("nTitle").textContent=(nx.home?"vs ":"@ ")+nx.opponent;
+    $("nMeta").textContent=[nx.time,nx.rink,"Wear "+(nx.home?"maroon":"white")].filter(Boolean).join(" · ");
+    const days=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+    $("nCount").innerHTML=days===0?"Tonight<small>Bring the beer</small>":`${days} day${days===1?"":"s"}<small>until puck drop</small>`;
+  }else{
+    $("nTitle").textContent="No game scheduled";
+    $("nMeta").textContent="Check back once the league posts the next one.";
+  }
+};
+fetch("schedule.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
+  showGames(d.games||[]);
+  if(d.updated)$("upd").textContent=new Date(d.updated).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+}).catch(()=>{$("games").innerHTML="<p>Couldn't load the schedule. See the league site.</p>";$("nTitle").textContent="Next game"});
 
 const draw=f=>{document.getElementById("players").innerHTML=players.filter(p=>f==="all"||p.pos===f).sort((a,b)=>a.n-b.n).map(p=>
   `<div class="p">${p.c?`<i>${p.c}</i>`:""}<b>${p.n}</b><h3>${esc(p.name)}</h3><span>${posName[p.pos]}</span></div>`).join("")};

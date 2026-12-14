@@ -8,9 +8,22 @@ It's a single static page with no build step:
 - `moose.png`: team logo
 - `jerseys.jpg`: home and away jersey photo
 
-## Updating
+## Schedule (automatic)
 
-The schedule and roster live as two arrays near the bottom of `index.html` (`games` and `players`). Edit those and the "Next game" strip, schedule and roster cards update automatically.
+`schedule.json` is filled from our team page on the [Kraken Hockey League site](https://krakenhockeyleague.com/schedule/?team=19442) by `scripts/scrape_schedule.py`. The **Update schedule** GitHub Action runs it every morning and commits any changes; the site reads `schedule.json` for the next-game strip, the schedule and final scores.
+
+Run it by hand from the Actions tab (Update schedule → Run workflow), or locally:
+
+```
+pip install beautifulsoup4
+python scripts/scrape_schedule.py
+```
+
+If the league changes its page layout the script exits with an error and leaves the old `schedule.json` alone.
+
+## Roster
+
+The roster lives in the `players` array near the bottom of `index.html`.
 
 ## Hosting
 
