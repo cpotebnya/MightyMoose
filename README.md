@@ -27,6 +27,17 @@ python scripts/scrape_league.py
 
 If one page can't be read (say the league changes its layout), the others still update, the old data for that part is kept, and the run is marked as failed so GitHub emails you.
 
-## Hosting
+## Making changes and deploying
 
-Since it's plain static files, GitHub Pages works out of the box: Settings → Pages → Deploy from branch → `main` / root.
+- Work on a branch and open a pull request into `main`. The **CI** workflow runs the scraper tests (`tests/`, using saved copies of the league pages in `tests/fixtures/`) and checks the site files and JSON.
+- Merging the PR deploys the site to GitHub Pages via the **Deploy site** workflow. It publishes only the site files (`index.html`, images, `schedule.json`, `team.json`).
+- The daily data update commits straight to `main` and then deploys, so new scores and stats go live without a PR.
+
+Run the tests locally with:
+
+```
+pip install beautifulsoup4
+python -m unittest discover -s tests -v
+```
+
+One-time setup: in the repo's Settings → Pages, set **Source** to **GitHub Actions**.
