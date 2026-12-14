@@ -1,7 +1,167 @@
 {
-  "source": "https://krakenhockeyleague.com/schedule/?team=19442",
-  "updated": "2026-12-14T10:45+00:00",
+  "source": "https://krakenhockeyleague.com/team/19442/schedule",
+  "updated": "2026-12-14T18:09+00:00",
+  "record": {
+    "W": 7,
+    "L": 4,
+    "T": 1,
+    "GF": 43,
+    "GA": 28
+  },
   "games": [
+    {
+      "id": "56805",
+      "date": "2026-09-20",
+      "time": "5:20 PM",
+      "home": true,
+      "opponent": "Orange Crush",
+      "rink": "ANGEL",
+      "url": "https://krakenhockeyleague.com/game/56805/summary",
+      "result": "W",
+      "us": 5,
+      "them": 2
+    },
+    {
+      "id": "56898",
+      "date": "2026-09-27",
+      "time": "9:30 PM",
+      "home": true,
+      "opponent": "Blackbirds",
+      "rink": "KCI VMFH",
+      "url": "https://krakenhockeyleague.com/game/56898/summary",
+      "result": "L",
+      "us": 1,
+      "them": 2
+    },
+    {
+      "id": "56957",
+      "date": "2026-10-04",
+      "time": "8:00 PM",
+      "home": false,
+      "opponent": "Rainier Reindeers HC-8C",
+      "rink": "KVIC",
+      "url": "https://krakenhockeyleague.com/game/56957/summary",
+      "result": "L",
+      "us": 0,
+      "them": 4
+    },
+    {
+      "id": "2026-10-11-SEA Cucumbers",
+      "date": "2026-10-11",
+      "time": "9:30 PM",
+      "home": true,
+      "opponent": "SEA Cucumbers",
+      "rink": "OVA",
+      "url": "https://krakenhockeyleague.com/team/19442/schedule",
+      "result": "W",
+      "us": 6,
+      "them": 2
+    },
+    {
+      "id": "57196",
+      "date": "2026-10-18",
+      "time": "10:55 PM",
+      "home": false,
+      "opponent": "Yacht Flippers",
+      "rink": "KCI VMFH",
+      "url": "https://krakenhockeyleague.com/game/57196/summary",
+      "result": "T",
+      "us": 1,
+      "them": 1
+    },
+    {
+      "id": "57268",
+      "date": "2026-10-25",
+      "time": "9:05 PM",
+      "home": true,
+      "opponent": "Purple Reign",
+      "rink": "KCI Smrt",
+      "url": "https://krakenhockeyleague.com/game/57268/summary",
+      "result": "W",
+      "us": 7,
+      "them": 0
+    },
+    {
+      "id": "57306",
+      "date": "2026-10-30",
+      "time": "10:40 PM",
+      "home": true,
+      "opponent": "Scrooge McPuck",
+      "rink": "KCI Star",
+      "url": "https://krakenhockeyleague.com/game/57306/summary",
+      "result": "W",
+      "us": 8,
+      "them": 2
+    },
+    {
+      "id": "57402",
+      "date": "2026-11-08",
+      "time": "9:45 PM",
+      "home": true,
+      "opponent": "Orange Crush",
+      "rink": "KCI Star",
+      "url": "https://krakenhockeyleague.com/game/57402/summary",
+      "result": "W",
+      "us": 4,
+      "them": 1
+    },
+    {
+      "id": "57465",
+      "date": "2026-11-15",
+      "time": "8:00 PM",
+      "home": false,
+      "opponent": "SEA Cucumbers",
+      "rink": "KVIC",
+      "url": "https://krakenhockeyleague.com/game/57465/summary",
+      "result": "L",
+      "us": 0,
+      "them": 6
+    },
+    {
+      "id": "57525",
+      "date": "2026-11-21",
+      "time": "9:00 PM",
+      "home": false,
+      "opponent": "Purple Reign",
+      "rink": "KCI Smrt",
+      "url": "https://krakenhockeyleague.com/game/57525/summary",
+      "result": "L",
+      "us": 1,
+      "them": 2
+    },
+    {
+      "id": "57606",
+      "date": "2026-11-29",
+      "time": "8:00 PM",
+      "home": false,
+      "opponent": "Khaos",
+      "rink": "KVIC",
+      "url": "https://krakenhockeyleague.com/game/57606/summary",
+      "result": "W",
+      "us": 6,
+      "them": 4
+    },
+    {
+      "id": "57696",
+      "date": "2026-12-06",
+      "time": "9:35 PM",
+      "home": true,
+      "opponent": "Scrooge McPuck",
+      "rink": "EVT COMM",
+      "url": "https://krakenhockeyleague.com/game/57696/summary",
+      "result": "W",
+      "us": 4,
+      "them": 2
+    },
+    {
+      "id": "57766",
+      "date": "2026-12-13",
+      "time": "11:00 PM",
+      "home": true,
+      "opponent": "Orange Crush",
+      "rink": "EVT COMM",
+      "url": "https://krakenhockeyleague.com/game/57766/preview"
+    },
     {
       "id": "57853",
       "date": "2026-12-20",
@@ -10,6 +170,15 @@
       "opponent": "SEA Cucumbers",
       "rink": "KCI VMFH",
       "url": "https://krakenhockeyleague.com/game/57853/preview"
+    },
+    {
+      "id": "57879",
+      "date": "2027-01-03",
+      "time": "8:10 PM",
+      "home": false,
+      "opponent": "Purple Reign",
+      "rink": "EVT COMM",
+      "url": "https://krakenhockeyleague.com/game/57879/preview"
     }
   ]
 }

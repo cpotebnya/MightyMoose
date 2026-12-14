@@ -1,30 +1,30 @@
-"""Pull the Mighty Moose schedule from krakenhockeyleague.com into schedule.json.
+"""Pull the Mighty Moose schedule and results from krakenhockeyleague.com into schedule.json.
 
 Usage: python scripts/scrape_schedule.py [--html saved_page.html]
 
-The league site lists each game as a row holding two team links (/team/{id}/home),
-a time or "N - N FINAL" score with an arena link (/arena/{id}), and a game link
-(/game/{id}/preview or /summary). The home team is the one listed on the right.
+Source: our team schedule page, which has a table per month (headed e.g.
+"December 2026") with the columns:
+  # | Date | Time | Arena | H/A | Opponent | Result | Score | Status
+Dates look like "Sun, Dec 20" (no year), H/A is HOME or AWAY, Result is W/L/T,
+and Score is written winner-first (a 2-1 loss means we scored 1).
 """
 import argparse, json, re, sys, urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from bs4 import BeautifulSoup
 
 TEAM_ID = "19442"
 BASE = "https://krakenhockeyleague.com"
-URL = f"{BASE}/schedule/?team={TEAM_ID}"
+URL = f"{BASE}/team/{TEAM_ID}/schedule"
 OUT = Path(__file__).resolve().parent.parent / "schedule.json"
 UA = "MightyMooseScheduleBot/1.0 (+https://github.com/cpotebnya/MightyMoose)"
 
-GAME_RE = re.compile(r"/game/(\d+)/(preview|summary)")
-TEAM_RE = re.compile(r"/team/(\d+)/")
-DATE_RES = [
-    (re.compile(r"\b(\d{1,2}/\d{1,2}/\d{4})\b"), "%m/%d/%Y"),
-    (re.compile(r"\b([A-Z][a-z]{2} \d{1,2}, \d{4})\b"), "%b %d, %Y"),
-]
-TIME_RE = re.compile(r"\b(\d{1,2}:\d{2}\s*[AP]M)\b", re.I)
-SCORE_RE = re.compile(r"\b(\d+)\s*-\s*(\d+)\s*(FINAL\S*)", re.I)
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+HEADING_RE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b")
+DAY_RE = re.compile(r"([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:,\s*(\d{4}))?")
+SCORE_RE = re.compile(r"(\d+)\s*-\s*(\d+)")
+GAME_RE = re.compile(r"/game/(\d+)/")
 
 
 def fetch():
@@ -33,77 +33,88 @@ def fetch():
         return r.read().decode("utf-8", "replace")
 
 
-def find_date(text):
-    for rx, fmt in DATE_RES:
-        m = rx.search(text)
-        if m:
-            return datetime.strptime(m.group(1), fmt).date().isoformat()
+def clean(el):
+    return el.get_text(" ", strip=True) if el else ""
+
+
+def heading_year(table):
+    """Year from the nearest "Month YYYY" heading above the table."""
+    for s in table.find_all_previous(string=HEADING_RE, limit=1):
+        return int(HEADING_RE.search(s).group(2))
     return None
 
 
-def row_for(link):
-    """Smallest ancestor holding two distinct team links."""
-    el = link
-    while el is not None and el.name not in ("body", "html"):
-        ids = {TEAM_RE.search(a["href"]).group(1) for a in el.find_all("a", href=TEAM_RE)}
-        if len(ids) >= 2:
-            return el
-        el = el.parent
-    return None
+def guess_year(month, today=None):
+    """Fallback: the season runs Sep-Apr, so fall months belong to the season's first year."""
+    today = today or date.today()
+    start = today.year if today.month >= 8 else today.year - 1
+    return start if month >= 8 else start + 1
 
 
-def date_before(row):
-    """Date header that precedes a row when the row itself carries none."""
-    for prev in row.find_all_previous(string=True, limit=400):
-        d = find_date(prev.strip())
-        if d:
-            return d
-    return None
+def parse_date(text, year_hint):
+    text = text.split(",", 1)[-1] if re.match(r"^[A-Za-z]{3,}\.?,", text) else text
+    m = DAY_RE.search(text)
+    if not m or m.group(1).lower()[:3] not in MONTHS:
+        return None
+    month, day = MONTHS[m.group(1).lower()[:3]], int(m.group(2))
+    year = int(m.group(3)) if m.group(3) else (year_hint or guess_year(month))
+    return date(year, month, day).isoformat()
 
 
 def parse(html):
     soup = BeautifulSoup(html, "html.parser")
-    games = {}
-    for link in soup.find_all("a", href=GAME_RE):
-        gid = GAME_RE.search(link["href"]).group(1)
-        if gid in games:
+    games = []
+    for table in soup.find_all("table"):
+        head = table.find("tr")
+        if not head:
             continue
-        row = row_for(link)
-        if row is None:
+        cols = [clean(c).lower() for c in head.find_all(["th", "td"])]
+        if "opponent" not in cols or "date" not in cols:
             continue
-        teams, seen = [], set()
-        for a in row.find_all("a", href=TEAM_RE):
-            tid = TEAM_RE.search(a["href"]).group(1)
-            name = a.get_text(" ", strip=True)
-            if tid in seen or not name:
+        ix = {name: cols.index(name) for name in cols}
+        year = heading_year(table)
+        for tr in table.find_all("tr")[1:]:
+            cells = tr.find_all(["td", "th"])
+            if len(cells) < len(cols):
                 continue
-            seen.add(tid)
-            teams.append((tid, name))
-        if len(teams) < 2 or TEAM_ID not in {t for t, _ in teams}:
-            continue
-        (away_id, away), (home_id, home) = teams[0], teams[1]
-        text = row.get_text(" ", strip=True)
-        arena = row.find("a", href=re.compile(r"/arena/\d+"))
-        score = SCORE_RE.search(text)
-        time = TIME_RE.search(text)
-        is_home = home_id == TEAM_ID
-        g = {
-            "id": gid,
-            "date": find_date(text) or date_before(row),
-            "time": time.group(1).upper().replace("  ", " ") if time else None,
-            "home": is_home,
-            "opponent": away if is_home else home,
-            "rink": arena.get_text(" ", strip=True) if arena else None,
-            "url": BASE + link["href"],
-        }
-        if score:
-            a, h = int(score.group(1)), int(score.group(2))
-            us, them = (h, a) if is_home else (a, h)
-            g.update(us=us, them=them, final=score.group(3).upper())
-        games[gid] = g
-    out = [g for g in games.values() if g["date"]]
-    out.sort(key=lambda g: (g["date"], g["time"] or ""))
-    return out
+            cell = lambda name: cells[ix[name]] if name in ix else None
+            d = parse_date(clean(cell("date")), year)
+            opp = clean(cell("opponent"))
+            if not d or not opp:
+                continue
+            ha = clean(cell("h/a")).upper()
+            link = tr.find("a", href=GAME_RE)
+            g = {
+                "id": GAME_RE.search(link["href"]).group(1) if link else f"{d}-{opp}",
+                "date": d,
+                "time": clean(cell("time")).upper() or None,
+                "home": ha.startswith("H"),
+                "opponent": opp,
+                "rink": clean(cell("arena")) or None,
+                "url": BASE + link["href"] if link else URL,
+            }
+            result = clean(cell("result")).upper()[:1]
+            score = SCORE_RE.search(clean(cell("score")))
+            if result in ("W", "L", "T") and score:
+                hi, lo = sorted(map(int, score.groups()), reverse=True)
+                g["result"] = result
+                g["us"], g["them"] = (lo, hi) if result == "L" else (hi, lo)
+            status = clean(cell("status"))
+            if status and status.lower() not in ("preview", "final"):
+                g["status"] = status
+            games.append(g)
+    games.sort(key=lambda g: (g["date"], g["time"] or ""))
+    return games
+
+
+def record(games):
+    r = {"W": 0, "L": 0, "T": 0}
+    for g in games:
+        if g.get("result") in r:
+            r[g["result"]] += 1
+    r["GF"] = sum(g.get("us", 0) for g in games)
+    r["GA"] = sum(g.get("them", 0) for g in games)
+    return r
 
 
 def main():
@@ -114,16 +125,18 @@ def main():
     games = parse(html)
     if not games:
         sys.exit("No games found: the league page layout may have changed. Keeping the old schedule.json.")
-    old = json.loads(OUT.read_text()).get("games") if OUT.exists() else None
-    if old == games:
+    old = json.loads(OUT.read_text()) if OUT.exists() else {}
+    if old.get("games") == games and old.get("source") == URL:
         print(f"No changes ({len(games)} games).")
         return
     OUT.write_text(json.dumps({
         "source": URL,
         "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        "record": record(games),
         "games": games,
     }, indent=2) + "\n")
-    print(f"Wrote {len(games)} games to {OUT.name}.")
+    r = record(games)
+    print(f"Wrote {len(games)} games ({r['W']}-{r['L']}-{r['T']}) to {OUT.name}.")
 
 
 if __name__ == "__main__":
