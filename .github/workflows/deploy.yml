@@ -8,7 +8,7 @@ name: Deploy site
 #   DEPLOY_HOST         droplet IP or hostname
 #   DEPLOY_USER         SSH user that can write to DEPLOY_PATH
 #   DEPLOY_SSH_KEY      private key for that user (add the public key to its ~/.ssh/authorized_keys)
-#   DEPLOY_PATH         folder your web server serves, e.g. /var/www/mightymoose
+#   DEPLOY_PATH         optional, defaults to /var/www/html/MightyMoose
 #   DEPLOY_KNOWN_HOSTS  output of `ssh-keyscan <host>` (recommended; pins the server's identity)
 #   DEPLOY_PORT         optional, defaults to 22
 on:
@@ -42,9 +42,10 @@ jobs:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
           PORT: ${{ secrets.DEPLOY_PORT || '22' }}
         run: |
-          for v in SSH_KEY HOST; do [ -n "${!v}" ] || { echo "Missing deploy secret for $v"; exit 1; }; done
+          for v in SSH_KEY HOST USER; do [ -n "${!v}" ] || { echo "Missing deploy secret for $v"; exit 1; }; done
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           if [ -n "$KNOWN_HOSTS" ]; then
@@ -57,11 +58,11 @@ jobs:
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
           USER: ${{ secrets.DEPLOY_USER }}
-          DEST: ${{ secrets.DEPLOY_PATH }}
+          DEST: ${{ secrets.DEPLOY_PATH || '/var/www/html/MightyMoose' }}
           PORT: ${{ secrets.DEPLOY_PORT || '22' }}
         run: |
           # Guard against wiping the wrong folder: --delete removes files in DEST that aren't in the site.
-          case "$DEST" in ""|"/"|"/var"|"/var/www"|"/home"|"~") echo "DEPLOY_PATH must be a dedicated site folder"; exit 1;; esac
+          case "${DEST%/}" in ""|"/"|"/var"|"/var/www"|"/var/www/html"|"/home"|"~") echo "DEPLOY_PATH must be a dedicated site folder"; exit 1;; esac
           rsync -rlvz --delete --chmod=D755,F644 \
             -e "ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes" \
             _site/ "$USER@$HOST:${DEST%/}/"

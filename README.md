@@ -42,13 +42,13 @@ python -m unittest discover -s tests -v
 
 ### One-time droplet setup
 
-1. On the droplet, create a deploy user and the site folder it owns, e.g. `/var/www/mightymoose`, and point your web server (nginx, Caddy, Apache) at that folder.
+1. On the droplet, the site lives in `/var/www/html/MightyMoose`. Make sure the deploy user can write to that folder, and that your web server serves it.
 2. Make an SSH key just for deploys (`ssh-keygen -t ed25519 -f mightymoose_deploy -N ""`) and add the `.pub` half to the deploy user's `~/.ssh/authorized_keys`.
 3. In GitHub, Settings → Secrets and variables → Actions, add:
    - `DEPLOY_HOST`: droplet IP or hostname
    - `DEPLOY_USER`: the deploy user
    - `DEPLOY_SSH_KEY`: the private key (`mightymoose_deploy`)
-   - `DEPLOY_PATH`: the site folder, e.g. `/var/www/mightymoose`
+   - `DEPLOY_PATH`: only if the site folder moves (defaults to `/var/www/html/MightyMoose`)
    - `DEPLOY_KNOWN_HOSTS`: output of `ssh-keyscan <droplet IP>` (recommended)
    - `DEPLOY_PORT`: only if SSH isn't on port 22
 
