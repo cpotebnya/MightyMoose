@@ -8,22 +8,24 @@ It's a single static page with no build step:
 - `moose.png`: team logo
 - `jerseys.jpg`: home and away jersey photo
 
-## Schedule (automatic)
+## League data (automatic)
 
-`schedule.json` is filled from our team page on the [Kraken Hockey League site](https://krakenhockeyleague.com/schedule/?team=19442) by `scripts/scrape_schedule.py`. The **Update schedule** GitHub Action runs it every morning and commits any changes; the site reads `schedule.json` for the next-game strip, the schedule and final scores.
+`scripts/scrape_league.py` reads three pages on the [Kraken Hockey League site](https://krakenhockeyleague.com/team/19442/schedule):
 
-Run it by hand from the Actions tab (Update schedule → Run workflow), or locally:
+| Page | Saved to | Used for |
+|---|---|---|
+| `/team/19442/schedule` | `schedule.json` | Next game, schedule, results, record |
+| `/team/19442/stats` | `team.json` | Roster cards, skater and goalie stats, team leaders |
+| `/standings` | `team.json` | Our division's standings table (found by our team link, so it follows us if we change divisions) |
+
+The **Update schedule and stats** GitHub Action runs it every morning and commits any changes. Run it by hand from the Actions tab, or locally:
 
 ```
 pip install beautifulsoup4
-python scripts/scrape_schedule.py
+python scripts/scrape_league.py
 ```
 
-If the league changes its page layout the script exits with an error and leaves the old `schedule.json` alone.
-
-## Roster
-
-The roster lives in the `players` array near the bottom of `index.html`.
+If one page can't be read (say the league changes its layout), the others still update, the old data for that part is kept, and the run is marked as failed so GitHub emails you.
 
 ## Hosting
 
