@@ -7,6 +7,7 @@ It's a single static page with no build step:
 - `index.html`: the whole site (styles and script included)
 - `moose.png`: team logo
 - `jerseys.jpg`: home and away jersey photo
+- `favicon.ico`, `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png`: browser tab and home screen icons, made from the logo
 
 ## League data (automatic)
 

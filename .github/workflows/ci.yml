@@ -21,5 +21,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Site files present and data files valid
         run: |
-          for f in index.html moose.png jerseys.jpg schedule.json; do test -f "$f" || { echo "Missing $f"; exit 1; }; done
+          for f in index.html moose.png jerseys.jpg schedule.json favicon.ico favicon-32.png favicon-192.png apple-touch-icon.png; do test -f "$f" || { echo "Missing $f"; exit 1; }; done
           python -c "import json; [json.load(open(f)) for f in ('schedule.json','team.json')]; print('JSON ok')"

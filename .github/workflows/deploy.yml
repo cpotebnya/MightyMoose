@@ -34,7 +34,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp index.html moose.png jerseys.jpg schedule.json _site/
+          cp index.html moose.png jerseys.jpg schedule.json favicon.ico favicon-32.png favicon-192.png apple-touch-icon.png _site/
           if [ -f team.json ]; then cp team.json _site/; fi
           ls -la _site
       - name: Set up SSH
