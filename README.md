@@ -30,7 +30,7 @@ If one page can't be read (say the league changes its layout), the others still 
 ## Making changes and deploying
 
 - Work on a branch and open a pull request into `main`. The **CI** workflow runs the scraper tests (`tests/`, using saved copies of the league pages in `tests/fixtures/`) and checks the site files and JSON.
-- Merging the PR deploys the site to GitHub Pages via the **Deploy site** workflow. It publishes only the site files (`index.html`, images, `schedule.json`, `team.json`).
+- Merging the PR deploys the site to our DigitalOcean droplet via the **Deploy site** workflow, which copies only the site files (`index.html`, images, `schedule.json`, `team.json`) into the web folder over SSH with rsync.
 - The daily data update commits straight to `main` and then deploys, so new scores and stats go live without a PR.
 
 Run the tests locally with:
@@ -40,4 +40,16 @@ pip install beautifulsoup4
 python -m unittest discover -s tests -v
 ```
 
-One-time setup: in the repo's Settings → Pages, set **Source** to **GitHub Actions**.
+### One-time droplet setup
+
+1. On the droplet, create a deploy user and the site folder it owns, e.g. `/var/www/mightymoose`, and point your web server (nginx, Caddy, Apache) at that folder.
+2. Make an SSH key just for deploys (`ssh-keygen -t ed25519 -f mightymoose_deploy -N ""`) and add the `.pub` half to the deploy user's `~/.ssh/authorized_keys`.
+3. In GitHub, Settings → Secrets and variables → Actions, add:
+   - `DEPLOY_HOST`: droplet IP or hostname
+   - `DEPLOY_USER`: the deploy user
+   - `DEPLOY_SSH_KEY`: the private key (`mightymoose_deploy`)
+   - `DEPLOY_PATH`: the site folder, e.g. `/var/www/mightymoose`
+   - `DEPLOY_KNOWN_HOSTS`: output of `ssh-keyscan <droplet IP>` (recommended)
+   - `DEPLOY_PORT`: only if SSH isn't on port 22
+
+The deploy mirrors the site into `DEPLOY_PATH` and removes anything else in that folder, so use a folder dedicated to this site.
