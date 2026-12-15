@@ -1,11 +1,10 @@
 {
   "source": "https://krakenhockeyleague.com/team/19442/schedule",
-  "updated": "2026-12-14T18:09+00:00",
   "record": {
-    "W": 7,
+    "W": 8,
     "L": 4,
     "T": 1,
-    "GF": 43,
+    "GF": 45,
     "GA": 28
   },
   "games": [
@@ -154,13 +153,16 @@
       "them": 2
     },
     {
-      "id": "57766",
+      "id": "2026-12-13-Orange Crush",
       "date": "2026-12-13",
       "time": "11:00 PM",
       "home": true,
       "opponent": "Orange Crush",
       "rink": "EVT COMM",
-      "url": "https://krakenhockeyleague.com/game/57766/preview"
+      "url": "https://krakenhockeyleague.com/team/19442/schedule",
+      "result": "W",
+      "us": 2,
+      "them": 0
     },
     {
       "id": "57853",
@@ -180,5 +182,6 @@
       "rink": "EVT COMM",
       "url": "https://krakenhockeyleague.com/game/57879/preview"
     }
-  ]
+  ],
+  "updated": "2026-12-15T11:27+00:00"
 }
