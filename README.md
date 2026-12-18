@@ -9,6 +9,10 @@ It's a single static page with no build step:
 - `jerseys.jpg`: home and away jersey photo
 - `favicon.ico`, `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png`: browser tab and home screen icons, made from the logo
 
+## Analytics
+
+Google Analytics (GA4, Measurement ID `G-532XEB7PF6`) is loaded from the top of `index.html`. It's skipped on `localhost`, so local testing doesn't count as visits. To change the property, edit `GA_ID` there.
+
 ## League data (automatic)
 
 `scripts/scrape_league.py` reads three pages on the [Kraken Hockey League site](https://krakenhockeyleague.com/team/19442/schedule):
